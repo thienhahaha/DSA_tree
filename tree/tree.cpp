@@ -85,24 +85,25 @@ void deleteNode_Binary_Search_Tree(Node_Binary_Search_Tree*& p_root, int data) {
 			delete p_temp;
 		}
 		else if (p_root->left != NULL && p_root->right != NULL) {
-			// neu Node can xoa co ca 2 lien ket left va right
-			// tu duy nhu sau : Node ke nhiem se la Node nho nhat ben phai (inorder succesor) hoac Node lon nhat ben phai
-			// lam theo Node nho nhat ben phai
-
+			// co ca left va right: lay nut nho nhat ben phai (inorder successor) thay cho p_root
 			Node_Binary_Search_Tree* p_min = findMin_Binary_Search_Tree(p_root->right);
 			Node_Binary_Search_Tree* p_temp = p_root;
 
 			// tim cha cua p_min
-			Node_Binary_Search_Tree* p_parent = p_root->right;
-			while (p_parent->left != NULL) p_parent = p_parent->left;
+			Node_Binary_Search_Tree* p_parent = p_root; // p_min chi co 1 con ben phai hoac ko co con nao
+			if (p_root->right != p_min) {
+				p_parent = p_root->right;
+				while (p_parent->left != p_min) p_parent = p_parent->left;
+			}
 
-			// dua con phai cua p_min gan lai parent (vi p_min ko con con trai)
-			p_parent->left = p_min->right;
+			// thao p_min khoi vi tri cu, noi con phai cua p_min vao cha
+			if (p_parent == p_root) p_parent->right = p_min->right;
+			else p_parent->left = p_min->right;
 
-			// noi lai lien ket con khi thay p_min len p_root
+			// p_min thay vao vi tri cua p_root
 			p_min->left = p_root->left;
-			p_min->right = p_min->right;
-			p_min = p_root;
+			p_min->right = p_root->right; // gan SAU khi thao, vi p_root->right co the vua doi
+			p_root = p_min;
 
 			delete p_temp;
 		}
