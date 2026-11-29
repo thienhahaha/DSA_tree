@@ -1,0 +1,206 @@
+#include <iostream>
+#include <vector>
+#include <queue>
+
+// CAY
+
+typedef struct Node_Tree {
+	int data;
+	std::vector<Node_Tree*> children;
+
+} Node_Tree;
+
+Node_Tree* createNode_Tree(int data) {
+	Node_Tree* p = new Node_Tree;
+	p->data = data;
+
+	return p;
+}
+
+
+// CAY NHI PHAN
+
+typedef struct Node_Binary_Tree {
+	int data;
+	Node_Binary_Tree* left;
+	Node_Binary_Tree* right;
+
+} Node_Binary_Tree;
+
+Node_Binary_Tree* createNode_Binary_Tree(int data) {
+	Node_Binary_Tree* p = new Node_Binary_Tree;
+	p->left = NULL;
+	p->right = NULL;
+
+	return p;
+}
+
+
+// CAY NHI PHAN TIM KIEM
+
+
+typedef struct Node_Binary_Search_Tree {
+	int data;
+	Node_Binary_Search_Tree* left;
+	Node_Binary_Search_Tree* right;
+
+} Node_Binary_Search_Tree;
+
+Node_Binary_Search_Tree* createNode_Binary_Search_Tree(int data) {
+	Node_Binary_Search_Tree* p = new Node_Binary_Search_Tree;
+	p->data = data;
+	p->left = NULL;
+	p->right = NULL;
+
+	return p;
+}
+
+Node_Binary_Search_Tree* insertNode_Binary_Search_Tree(Node_Binary_Search_Tree* p_root, Node_Binary_Search_Tree* p_cur) {
+	if (p_root == NULL) return createNode_Binary_Search_Tree(p_cur->data);
+
+	if (p_cur->data <= p_root->data) p_root->left = insertNode_Binary_Search_Tree(p_root->left, p_cur);
+	else p_root->right = insertNode_Binary_Search_Tree(p_root->right, p_cur);
+
+	return p_root;
+}
+
+void deleteNode_Binary_Search_Tree(Node_Binary_Search_Tree*& p_root, int data) {
+	if (p_root == NULL) return;
+
+	if (p_root->data > data) deleteNode_Binary_Search_Tree(p_root->left, data);
+	else if (p_root->data < data) deleteNode_Binary_Search_Tree(p_root->right, data);
+	else {
+		if (p_root->left == NULL && p_root->right != NULL) {
+			// neu Node can xoa chi co lien ket right
+			Node_Binary_Search_Tree* p_temp = p_root;
+
+			p_root = p_root->right; // gan vao lien ket right cua Node cha p_root
+			delete p_temp;
+		}
+		else if (p_root->left != NULL && p_root->right == NULL) {
+			// neu Node can xoa chi co lien ket left
+			Node_Binary_Search_Tree* p_temp = p_root;
+
+			p_root = p_root->left; // gan vao lien ket left cua Node cha p_root
+			delete p_temp;
+		}
+		else if (p_root->left != NULL && p_root->right != NULL) {
+			// neu Node can xoa co ca 2 lien ket left va right
+			// tu duy nhu sau : Node ke nhiem se la Node nho nhat ben phai (inorder succesor) hoac Node lon nhat ben phai
+			// lam theo Node nho nhat ben phai
+
+			Node_Binary_Search_Tree* p_min = findMin_Binary_Search_Tree(p_root->right);
+			Node_Binary_Search_Tree* p_temp = p_root;
+
+			// tim cha cua p_min
+			Node_Binary_Search_Tree* p_parent = p_root->right;
+			while (p_parent->left != NULL) p_parent = p_parent->left;
+
+			// dua con phai cua p_min gan lai parent (vi p_min ko con con trai)
+			p_parent->left = p_min->right;
+
+			// noi lai lien ket con khi thay p_min len p_root
+			p_min->left = p_root->left;
+			p_min->right = p_min->right;
+			p_min = p_root;
+
+			delete p_temp;
+		}
+		else {
+			// ko co lien ket con nao cua Node can xoa
+
+			Node_Binary_Search_Tree* p_temp = p_root;
+			p_root = NULL;
+
+			delete p_temp;
+		}
+	}
+ }
+
+Node_Binary_Search_Tree* findMin_Binary_Search_Tree(Node_Binary_Search_Tree* p_root) {
+	if (p_root == NULL) return NULL;
+
+	while (p_root->left != NULL) p_root = p_root->left;
+
+	return p_root;
+}
+
+Node_Binary_Search_Tree* findMax_Binary_Search_Tree(Node_Binary_Search_Tree* p_root) {
+	if (p_root == NULL) return NULL;
+
+	while (p_root->right != NULL) p_root = p_root->right;
+
+	return p_root;
+}
+
+Node_Binary_Search_Tree* searchNode_Binary_Search_Tree(Node_Binary_Search_Tree* p_root, int data) {
+	Node_Binary_Search_Tree* p_cur = p_root;
+
+	while (p_cur != NULL) {
+		if (p_cur->data = data) return p_cur;
+		else if (p_cur->data > data) p_cur = p_cur->left;
+		else p_cur = p_cur->right;
+	}
+
+	return NULL;
+}
+
+
+// THUAT TOAN DUYET CAY NHI PHAN
+
+
+void preOrder(Node_Binary_Tree* p_root, std::vector<Node_Binary_Tree>& result) { // NLR
+	// goc -> trai -> phai
+	// tra ve danh sach Node doc theo thu tu
+	if (p_root == NULL) return;
+
+	result.push_back(*p_root);
+	preOrder(p_root->left, result);
+	preOrder(p_root->right, result);
+}
+
+void inOrder(Node_Binary_Tree* p_root, std::vector<Node_Binary_Tree>& result) { // LNR
+	// trai -> goc -> phai
+	// neu la BST thi tra ve mang sap xep
+	if (p_root == NULL) return;
+
+	inOrder(p_root->left, result);
+	result.push_back(*p_root);
+	inOrder(p_root->right, result);
+}
+
+void postOrder(Node_Binary_Tree* p_root, std::vector<Node_Binary_Tree>& result) { // LRN
+	// trai -> phai -> goc
+	if (p_root == NULL) return;
+
+	postOrder(p_root->left, result);
+	postOrder(p_root->right, result);
+	result.push_back(*p_root);
+}
+
+void levelOrder(Node_Binary_Tree* p_root, std::vector<Node_Binary_Tree>& result) { // BFS
+	if (p_root == NULL) return;
+
+	std::queue<Node_Binary_Tree*> q;
+	q.push(p_root);
+
+	while (!q.empty()) {
+		Node_Binary_Tree* p_cur = q.front();
+		q.pop();
+
+		result.push_back(*p_cur);
+
+		if (p_cur->left != NULL) q.push(p_cur->left);
+		if (p_cur->right != NULL) q.push(p_cur->right);
+	}
+}
+
+
+
+int main() {
+
+
+	return 0;
+}
+
+// chx hoan thien
